@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사용자 분석 및 타겟팅 마스터 클래스</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Pretendard', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* <!-- Chosen Palette: Warm Neutral & Teal Accent -->
+        <!-- Application Structure Plan: The SPA is structured as a linear, interactive learning module. It starts with an introduction to hook the learner, then moves chronologically through the core concepts: Personas (understanding WHO), Research (understanding WHY through data), and User Journey Maps (mapping the HOW). It culminates in a "Practice Lab" to fulfill the ultimate goal: teaching students to use AI to generate these maps. This structure prevents cognitive overload while keeping the user actively engaged through clickable elements and dynamic charts. -->
+        <!-- Visualization & Content Choices: 
+            1. Persona: HTML/CSS interactive cards. Goal: Organize. Interaction: Tab switching. Justification: Best for comparing qualitative profiles without complex graphics.
+            2. Research Importance: Chart.js Donut Chart. Goal: Inform/Compare. Interaction: Hover tooltips. Justification: Visually demonstrates the gap between assumption and reality to emphasize the need for real user data.
+            3. User Journey: HTML/CSS Flow + Chart.js Line Chart. Goal: Process/Relationships. Interaction: Clicking phases updates details and context. Justification: Replaces complex SVG maps with an accessible, interactive DOM-based timeline and uses a line chart to map emotional highs and lows.
+            4. AI Lab: Simulated UI form. Goal: Practice. Interaction: Input and simulated AI response generation. Justification: Provides a safe sandbox to understand prompt engineering before using real AI tools.
+        -->
+        <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+        */
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f5f5f4; }
+        ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+
+        .step-active { border-color: #0d9488; background-color: #f0fdfa; color: #0f766e; font-weight: bold;}
+        .tab-active { border-bottom: 2px solid #0d9488; color: #0d9488; font-weight: bold; }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-white/90 backdrop-blur-sm border-b border-stone-200 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="font-bold text-xl text-teal-700">UX Insight Core</div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#intro" class="text-stone-600 hover:text-teal-600 transition">소개</a>
+                    <a href="#persona" class="text-stone-600 hover:text-teal-600 transition">페르소나</a>
+                    <a href="#research" class="text-stone-600 hover:text-teal-600 transition">사용자 조사</a>
+                    <a href="#journey" class="text-stone-600 hover:text-teal-600 transition">여정 지도</a>
+                    <a href="#ai-lab" class="text-teal-600 font-semibold hover:text-teal-800 transition">AI 실습랩</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 pb-24">
+
+        <!-- Header / Intro Section -->
+        <section id="intro" class="max-w-4xl mx-auto px-4 pt-12 pb-16 text-center">
+            <div class="inline-block p-3 bg-teal-100 rounded-full text-teal-800 mb-6 text-2xl">👤</div>
+            <h1 class="text-4xl md:text-5xl font-bold text-stone-900 mb-6 tracking-tight">사용자 분석 및 타겟팅</h1>
+            <p class="text-xl text-stone-600 mb-8 leading-relaxed">
+                성공적인 서비스는 <strong>'진짜 사람'</strong>에 집중하는 것에서 시작합니다.<br>
+                이 클래스는 이론을 넘어, 최종적으로 <span class="bg-amber-100 px-2 py-1 rounded font-semibold text-amber-900">AI를 활용해 스스로 사용자 여정 지도를 디벨롭</span>하는 능력을 기르는 것을 목표로 합니다.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-12 text-left">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                    <h3 class="font-bold text-lg mb-2 text-teal-700">1. 페르소나</h3>
+                    <p class="text-stone-600 text-sm">데이터를 기반으로 가상의 핵심 사용자 모델을 구축합니다.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                    <h3 class="font-bold text-lg mb-2 text-teal-700">2. 리서치</h3>
+                    <p class="text-stone-600 text-sm">인터뷰와 설문을 통해 실제 사용자의 목소리를 수집합니다.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                    <h3 class="font-bold text-lg mb-2 text-teal-700">3. 여정 지도 & AI</h3>
+                    <p class="text-stone-600 text-sm">사용자의 경험을 시각화하고, AI로 아이디어를 확장합니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Persona -->
+        <section id="persona" class="max-w-5xl mx-auto px-4 py-16">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">가상의 핵심 사용자, 페르소나 (Persona)</h2>
+                <p class="text-stone-600 text-lg">
+                    단순한 인구통계학적 정보(나이, 성별)를 넘어, 사용자의 <strong>목표, 좌절 포인트(Pain Point), 행동 패턴</strong>을 정의합니다. 아래 프로필을 클릭하여 타겟에 따라 서비스 접근 방식이 어떻게 달라져야 하는지 확인해보세요.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+                <div class="flex border-b border-stone-200">
+                    <button class="persona-tab tab-active flex-1 py-4 text-center cursor-pointer transition hover:bg-stone-50" data-target="persona1">
+                        직장인 프로토타입
+                    </button>
+                    <button class="persona-tab flex-1 py-4 text-center text-stone-500 cursor-pointer transition hover:bg-stone-50" data-target="persona2">
+                        대학생 프로토타입
+                    </button>
+                </div>
+                
+                <div class="p-8 min-h-[300px]">
+                    <!-- Persona 1 Content -->
+                    <div id="persona1" class="persona-content block">
+                        <div class="flex flex-col md:flex-row gap-8">
+                            <div class="w-full md:w-1/3 text-center">
+                                <div class="w-24 h-24 bg-stone-200 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl">💼</div>
+                                <h3 class="font-bold text-xl">김민수 (32세)</h3>
+                                <p class="text-stone-500 text-sm">IT 기업 5년차 대리</p>
+                                <div class="mt-4 text-left bg-stone-50 p-4 rounded-lg">
+                                    <p class="text-sm"><strong>성향:</strong> 효율성 중시, 시간 부족</p>
+                                    <p class="text-sm mt-1"><strong>디바이스:</strong> 모바일 70%, PC 30%</p>
+                                </div>
+                            </div>
+                            <div class="w-full md:w-2/3">
+                                <div class="mb-6">
+                                    <h4 class="font-semibold text-teal-700 mb-2 border-b border-teal-100 pb-1">핵심 목표 (Goals)</h4>
+                                    <ul class="list-disc list-inside text-stone-700 text-sm space-y-1">
+                                        <li>업무 시간 외 개인 시간을 최대한 확보하고 싶다.</li>
+                                        <li>복잡한 절차 없이 빠르게 원하는 정보/서비스를 얻고 싶다.</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-amber-600 mb-2 border-b border-amber-100 pb-1">불편 요소 (Pain Points)</h4>
+                                    <ul class="list-disc list-inside text-stone-700 text-sm space-y-1">
+                                        <li>알림이 너무 많아 중요한 정보를 놓친다.</li>
+                                        <li>회원가입이나 결제 과정이 길어지면 바로 이탈한다.</li>
+                                    </ul>
+                                </div>
+                                <div class="mt-6 bg-teal-50 border-l-4 border-teal-500 p-4 rounded-r-lg">
+                                    <p class="text-sm text-teal-900">💡 <strong>디자인 인사이트:</strong> 이 사용자를 위해서는 '원클릭 결제', '핵심 정보 요약 대시보드' 형태의 UI가 필수적입니다.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Persona 2 Content -->
+                    <div id="persona2" class="persona-content hidden">
+                        <div class="flex flex-col md:flex-row gap-8">
+                            <div class="w-full md:w-1/3 text-center">
+                                <div class="w-24 h-24 bg-stone-200 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl">🎒</div>
+                                <h3 class="font-bold text-xl">이지은 (21세)</h3>
+                                <p class="text-stone-500 text-sm">대학교 2학년</p>
+                                <div class="mt-4 text-left bg-stone-50 p-4 rounded-lg">
+                                    <p class="text-sm"><strong>성향:</strong> 트렌드 민감, 가성비 중시</p>
+                                    <p class="text-sm mt-1"><strong>디바이스:</strong> 모바일 95%</p>
+                                </div>
+                            </div>
+                            <div class="w-full md:w-2/3">
+                                <div class="mb-6">
+                                    <h4 class="font-semibold text-teal-700 mb-2 border-b border-teal-100 pb-1">핵심 목표 (Goals)</h4>
+                                    <ul class="list-disc list-inside text-stone-700 text-sm space-y-1">
+                                        <li>또래 사이에서 유행하는 서비스를 남들보다 먼저 써보고 싶다.</li>
+                                        <li>제한된 예산 내에서 최대의 효용을 얻고 싶다.</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-amber-600 mb-2 border-b border-amber-100 pb-1">불편 요소 (Pain Points)</h4>
+                                    <ul class="list-disc list-inside text-stone-700 text-sm space-y-1">
+                                        <li>서비스의 디자인이 촌스럽거나 직관적이지 않으면 신뢰하지 않는다.</li>
+                                        <li>혜택(할인, 쿠폰)을 찾는 과정이 숨겨져 있으면 짜증난다.</li>
+                                    </ul>
+                                </div>
+                                <div class="mt-6 bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg">
+                                    <p class="text-sm text-amber-900">💡 <strong>디자인 인사이트:</strong> 직관적이고 트렌디한 모바일 UI, 소셜 공유 기능, 명확한 리워드 시스템이 중요합니다.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Research -->
+        <section id="research" class="max-w-5xl mx-auto px-4 py-16 bg-white rounded-3xl shadow-sm border border-stone-100">
+            <div class="mb-10 text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">인터뷰 및 설문: 왜 진짜 목소리를 들어야 할까?</h2>
+                <p class="text-stone-600">
+                    기획자는 종종 "사용자도 나와 같이 생각할 것"이라는 오류에 빠집니다. 정량적 설문과 정성적 인터뷰는 이러한 가설을 검증하는 도구입니다. 아래 데이터는 초기 기획 가설이 실제 조사 후 어떻게 변경되는지 보여줍니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="chart-container">
+                    <canvas id="researchChart"></canvas>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-4">가설 vs 실제 (신규 앱 기능 선호도 조사 결과)</h3>
+                    <p class="text-stone-600 mb-6 text-sm leading-relaxed">
+                        초기 기획팀은 '다양한 기능 제공'이 가장 중요할 것이라 예상했습니다. 하지만 500명의 사용자 설문 및 10명의 심층 인터뷰 결과, 압도적인 다수가 <strong>'단순하고 빠른 사용성'</strong>을 요구했습니다.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="p-4 bg-stone-50 rounded-lg border border-stone-200">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-teal-600 font-bold">인터뷰 발췌 1</span>
+                            </div>
+                            <p class="text-sm text-stone-700 italic">"기능이 많은 건 좋은데, 정작 내가 매일 쓰는 기능은 하나뿐이에요. 메뉴 찾기가 너무 복잡해요."</p>
+                        </div>
+                        <div class="p-4 bg-stone-50 rounded-lg border border-stone-200">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-amber-600 font-bold">인터뷰 발췌 2</span>
+                            </div>
+                            <p class="text-sm text-stone-700 italic">"로딩이 3초 이상 걸리면 그냥 앱을 꺼버립니다."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: User Journey Map -->
+        <section id="journey" class="max-w-5xl mx-auto px-4 py-16">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">사용자 여정 지도 (User Journey Map)</h2>
+                <p class="text-stone-600 text-lg">
+                    사용자가 서비스를 인지하고, 사용하고, 이탈하거나 재방문하기까지의 <strong>모든 과정을 시간 흐름에 따라 시각화</strong>합니다. 각 단계별 감정 변화를 파악하여 개선 지점(Pain Point)을 기회(Opportunity)로 전환해야 합니다. 단계별 박스를 클릭해보세요.
+                </p>
+            </div>
+
+            <!-- Interactive Timeline -->
+            <div class="flex flex-col md:flex-row gap-2 mb-8 overflow-x-auto pb-4">
+                <button class="journey-step step-active flex-1 text-left p-4 rounded-xl border border-stone-200 bg-white shadow-sm transition hover:border-teal-400 min-w-[150px]" data-step="0">
+                    <div class="text-xs text-stone-500 mb-1">Step 1</div>
+                    <div class="font-bold">인지/발견</div>
+                </button>
+                <button class="journey-step flex-1 text-left p-4 rounded-xl border border-stone-200 bg-white shadow-sm transition hover:border-teal-400 min-w-[150px]" data-step="1">
+                    <div class="text-xs text-stone-500 mb-1">Step 2</div>
+                    <div class="font-bold">탐색/비교</div>
+                </button>
+                <button class="journey-step flex-1 text-left p-4 rounded-xl border border-stone-200 bg-white shadow-sm transition hover:border-teal-400 min-w-[150px]" data-step="2">
+                    <div class="text-xs text-stone-500 mb-1">Step 3</div>
+                    <div class="font-bold">가입/결제</div>
+                </button>
+                <button class="journey-step flex-1 text-left p-4 rounded-xl border border-stone-200 bg-white shadow-sm transition hover:border-teal-400 min-w-[150px]" data-step="3">
+                    <div class="text-xs text-stone-500 mb-1">Step 4</div>
+                    <div class="font-bold">사용/경험</div>
+                </button>
+                <button class="journey-step flex-1 text-left p-4 rounded-xl border border-stone-200 bg-white shadow-sm transition hover:border-teal-400 min-w-[150px]" data-step="4">
+                    <div class="text-xs text-stone-500 mb-1">Step 5</div>
+                    <div class="font-bold">평가/공유</div>
+                </button>
+            </div>
+
+            <!-- Details Panel -->
+            <div class="bg-stone-800 text-stone-100 rounded-2xl p-6 md:p-8 mb-8 shadow-md">
+                <div id="journey-details" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Emotion Curve Chart -->
+            <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+                <h3 class="font-bold text-center mb-4 text-stone-700">사용자 감정 곡선 (Emotional Curve)</h3>
+                <div class="chart-container">
+                    <canvas id="emotionChart"></canvas>
+                </div>
+                <p class="text-center text-sm text-stone-500 mt-4">곡선이 하락하는 지점(Pain Point)이 바로 우리가 솔루션을 제공해야 할 기회 영역입니다.</p>
+            </div>
+        </section>
+
+        <!-- Section 4: AI Practice Lab (Ultimate Goal) -->
+        <section id="ai-lab" class="max-w-5xl mx-auto px-4 py-16 bg-teal-900 rounded-3xl text-white shadow-lg">
+            <div class="mb-10 text-center max-w-3xl mx-auto">
+                <div class="inline-block p-3 bg-teal-800 rounded-full mb-4 text-2xl">🤖</div>
+                <h2 class="text-3xl font-bold mb-4">최종 목표: AI를 활용한 여정 지도 디벨롭</h2>
+                <p class="text-teal-100">
+                    지금까지 배운 내용을 바탕으로 생성형 AI(ChatGPT, Claude 등)에게 명령을 내려보세요. AI는 백지 상태에서 시작하는 두려움을 없애고, 놓칠 수 있는 인사이트를 제안해주는 강력한 보조 도구입니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Prompt Input -->
+                <div class="bg-teal-950 p-6 rounded-2xl border border-teal-800">
+                    <h3 class="font-bold text-xl mb-4 text-teal-300">프롬프트 엔지니어링 실습</h3>
+                    <p class="text-sm text-teal-200 mb-4">아래 프롬프트 템플릿의 괄호 `[ ]` 안을 수정하여 나만의 명령어를 완성해보세요.</p>
+                    
+                    <textarea id="ai-prompt" class="w-full h-48 bg-stone-900 text-stone-200 p-4 rounded-xl border border-stone-700 focus:outline-none focus:border-teal-500 text-sm font-mono leading-relaxed resize-none">
+너는 10년 차 UX 디자이너야. 
+[바쁜 30대 직장인]을 타겟으로 하는 [점심 식사 정기 구독 앱]에 대한 사용자 여정 지도를 작성해줘.
+
+다음 단계를 포함해서 표 형태로 정리해:
+1. 단계 (인지, 탐색, 구독결제, 식사수령, 평가)
+2. 사용자의 행동 (Actions)
+3. 사용자의 생각/감정 (Thoughts/Emotions)
+4. 불편 요소 (Pain Points)
+5. 서비스 개선 기회 (Opportunities)
+                    </textarea>
+                    
+                    <button id="btn-generate" class="w-full mt-4 bg-teal-500 hover:bg-teal-400 text-teal-950 font-bold py-3 px-4 rounded-xl transition duration-200 flex justify-center items-center gap-2">
+                        <span>여정 지도 초안 생성하기</span>
+                        <span class="text-lg">✨</span>
+                    </button>
+                </div>
+
+                <!-- AI Output Simulation -->
+                <div class="bg-white text-stone-800 p-6 rounded-2xl relative overflow-hidden flex flex-col">
+                    <h3 class="font-bold text-xl mb-4 border-b pb-2 flex items-center justify-between">
+                        <span>AI 응답 결과 (시뮬레이션)</span>
+                        <span class="text-xs bg-stone-200 px-2 py-1 rounded-full text-stone-500">Read-only</span>
+                    </h3>
+                    
+                    <div id="loading-state" class="hidden absolute inset-0 bg-white/90 z-10 flex flex-col items-center justify-center">
+                        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600 mb-4"></div>
+                        <p class="text-stone-500 font-semibold text-sm animate-pulse">AI가 여정 지도를 분석하고 생성 중입니다...</p>
+                    </div>
+
+                    <div id="ai-response" class="flex-1 overflow-y-auto pr-2 text-sm text-stone-600 opacity-50 select-none">
+                        (생성 버튼을 누르면 AI의 분석 결과가 이곳에 나타납니다. 실제 업무에서는 이 초안을 바탕으로 팀원들과 논의하여 디벨롭합니다.)
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 text-center text-teal-200 text-sm">
+                * 위 실습은 시뮬레이션입니다. 실제 프롬프트를 복사하여 선호하는 AI 서비스에서 직접 테스트해보세요.
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- 1. Persona Tab Logic ---
+        const tabs = document.querySelectorAll('.persona-tab');
+        const contents = document.querySelectorAll('.persona-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active classes
+                tabs.forEach(t => {
+                    t.classList.remove('tab-active', 'text-stone-800');
+                    t.classList.add('text-stone-500');
+                });
+                contents.forEach(c => c.classList.add('hidden'));
+
+                // Add active class to clicked
+                tab.classList.remove('text-stone-500');
+                tab.classList.add('tab-active', 'text-stone-800');
+                
+                const targetId = tab.getAttribute('data-target');
+                document.getElementById(targetId).classList.remove('hidden');
+            });
+        });
+
+        // --- 2. Chart.js: Research (Donut Chart) ---
+        const ctxResearch = document.getElementById('researchChart').getContext('2d');
+        new Chart(ctxResearch, {
+            type: 'doughnut',
+            data: {
+                labels: ['단순/빠른 사용성 (실제 니즈)', '다양한 부가 기능 (초기 가설)', '화려한 디자인', '기타'],
+                datasets: [{
+                    data: [65, 15, 10, 10],
+                    backgroundColor: [
+                        '#0d9488', // teal-600
+                        '#e7e5e4', // stone-200
+                        '#fcd34d', // amber-300
+                        '#f5f5f4'  // stone-100
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20, font: { family: 'Pretendard' } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.label}: ${context.raw}%`;
+                            }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // --- 3. User Journey Logic & Chart ---
+        const journeyData = [
+            {
+                action: "SNS 광고나 지인 추천을 통해 서비스 존재를 알게 됨",
+                thought: "어? 이거 나한테 필요한 건데? 한번 볼까?",
+                painPoint: "광고 메시지가 모호하면 클릭하지 않고 무시함",
+                opportunity: "타겟의 핵심 Pain Point를 자극하는 명확한 카피라이팅 적용",
+                emotion: 3 // Neutral-Positive
+            },
+            {
+                action: "앱스토어 검색, 리뷰 확인, 타 서비스와 가격 비교",
+                thought: "정말 믿을만한가? 내 돈 내고 쓸 가치가 있나?",
+                painPoint: "부정적인 리뷰가 상단에 있거나, 요금제가 복잡하면 이탈",
+                opportunity: "투명한 요금 안내 및 신규 가입 혜택을 전면에 배치",
+                emotion: 2 // Slightly Anxious
+            },
+            {
+                action: "앱 다운로드, 회원가입 진행, 카드 정보 등록",
+                thought: "빨리 써보고 싶은데 입력할게 왜 이렇게 많지 귀찮게.",
+                painPoint: "입력 폼이 길거나 불필요한 권한을 요구할 때 강한 스트레스 발생 (가장 큰 이탈 구간)",
+                opportunity: "소셜 로그인 제공, 필수 정보만 우선 받기, 진행률 표시바 추가",
+                emotion: 1 // Negative (Lowest point)
+            },
+            {
+                action: "첫 핵심 기능 사용, 목적 달성 시도",
+                thought: "오, 생각보다 편하네! 원하던 결과가 바로 나왔어.",
+                painPoint: "첫 화면에서 무엇을 해야 할지 직관적이지 않으면 헤매다 포기함",
+                opportunity: "빈 화면(Empty State) 디자인 최적화, 친절한 온보딩 튜토리얼 제공",
+                emotion: 5 // Highly Positive
+            },
+            {
+                action: "지속적 사용 결정 또는 삭제, 지인에게 추천",
+                thought: "이거 꿀팁이다. 친구방에 공유해야지.",
+                painPoint: "기대했던 가치가 지속되지 않거나 오류 발생 시 실망",
+                opportunity: "공유 시 양측 리워드 제공, 정기적인 사용자 맞춤형 알림 발송",
+                emotion: 4 // Positive
+            }
+        ];
+
+        const steps = document.querySelectorAll('.journey-step');
+        const detailsContainer = document.getElementById('journey-details');
+        
+        let emotionChart;
+
+        function updateJourneyDetails(stepIndex) {
+            const data = journeyData[stepIndex];
+            
+            // Highlight step
+            steps.forEach(s => s.classList.remove('step-active', 'border-teal-400'));
+            steps[stepIndex].classList.add('step-active');
+
+            // Update text
+            detailsContainer.innerHTML = `
+                <div>
+                    <h4 class="text-teal-400 font-semibold mb-2 flex items-center gap-2"><span class="text-xl">🏃</span> 사용자 행동</h4>
+                    <p class="text-stone-300 text-sm leading-relaxed">${data.action}</p>
+                </div>
+                <div>
+                    <h4 class="text-amber-400 font-semibold mb-2 flex items-center gap-2"><span class="text-xl">🤔</span> 생각 및 감정</h4>
+                    <p class="text-stone-300 text-sm leading-relaxed italic">"${data.thought}"</p>
+                </div>
+                <div class="bg-stone-700/50 p-4 rounded-xl border border-stone-600">
+                    <h4 class="text-rose-400 font-semibold mb-2 text-sm">⚠️ Pain Point</h4>
+                    <p class="text-stone-300 text-sm mb-3">${data.painPoint}</p>
+                    <h4 class="text-emerald-400 font-semibold mb-2 text-sm">💡 기회 (Opportunity)</h4>
+                    <p class="text-stone-300 text-sm">${data.opportunity}</p>
+                </div>
+            `;
+
+            // Optional: You could update the chart visually here, but showing the full curve is usually better for context.
+        }
+
+        // Initialize Emotion Chart
+        function initEmotionChart() {
+            const ctxEmotion = document.getElementById('emotionChart').getContext('2d');
+            emotionChart = new Chart(ctxEmotion, {
+                type: 'line',
+                data: {
+                    labels: ['인지/발견', '탐색/비교', '가입/결제 (Pain Point)', '사용/경험', '평가/공유'],
+                    datasets: [{
+                        label: '사용자 감정 점수',
+                        data: journeyData.map(d => d.emotion),
+                        borderColor: '#0d9488',
+                        backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#0d9488',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 6,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    if(value === 1) return '불만족 😡';
+                                    if(value === 3) return '보통 😐';
+                                    if(value === 5) return '만족 🤩';
+                                    return '';
+                                }
+                            },
+                            grid: { color: '#f5f5f4' }
+                        },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' 감정 점수: ' + context.raw;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Event Listeners for Steps
+        steps.forEach((step, index) => {
+            step.addEventListener('click', () => updateJourneyDetails(index));
+        });
+
+        // Init initial state
+        updateJourneyDetails(0);
+        initEmotionChart();
+
+
+        // --- 4. AI Lab Simulator ---
+        const btnGenerate = document.getElementById('btn-generate');
+        const loadingState = document.getElementById('loading-state');
+        const aiResponse = document.getElementById('ai-response');
+
+        const simulatedAIResult = `
+<div class="space-y-4">
+    <p class="text-sm font-semibold text-teal-700">✅ 훌륭한 프롬프트입니다! 요청하신 '바쁜 30대 직장인'을 위한 '점심 구독 앱' 여정 지도 초안입니다.</p>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+            <thead>
+                <tr class="bg-stone-100 text-stone-700">
+                    <th class="p-2 border border-stone-200">단계</th>
+                    <th class="p-2 border border-stone-200">사용자 행동 (Actions)</th>
+                    <th class="p-2 border border-stone-200">생각/감정 (Thoughts)</th>
+                    <th class="p-2 border border-stone-200">불편 요소 (Pain Points)</th>
+                    <th class="p-2 border border-stone-200">개선 기회 (Opportunities)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="p-2 border border-stone-200 font-semibold">1. 인지</td>
+                    <td class="p-2 border border-stone-200">출근길 인스타그램 스폰서드 광고를 통해 '점심 메뉴 고민 끝' 문구를 봄</td>
+                    <td class="p-2 border border-stone-200">"오늘 점심은 또 뭐먹지... 매번 고르기 귀찮은데 잘됐다."</td>
+                    <td class="p-2 border border-stone-200">광고 클릭 후 랜딩페이지 로딩 지연 시 바로 이탈함</td>
+                    <td class="p-2 border border-stone-200">광고 이미지와 랜딩페이지 첫 화면의 메시지/비주얼 일치화, 빠른 로딩 속도</td>
+                </tr>
+                <tr>
+                    <td class="p-2 border border-stone-200 font-semibold">2. 탐색</td>
+                    <td class="p-2 border border-stone-200">식단표와 한 달 구독 가격, 배달 가능 지역을 확인함</td>
+                    <td class="p-2 border border-stone-200">"맛은 있을까? 양이 너무 적진 않겠지? 가격은 식당 가는거랑 비슷하네."</td>
+                    <td class="p-2 border border-stone-200">내 회사 건물까지 배달되는지 확인하는 과정이 복잡함</td>
+                    <td class="p-2 border border-stone-200">첫 화면에 '우리 회사 배달 가능한지 3초만에 확인하기' 검색창 배치</td>
+                </tr>
+                <tr class="bg-rose-50">
+                    <td class="p-2 border border-stone-200 font-semibold text-rose-700">3. 결제 (Critical)</td>
+                    <td class="p-2 border border-stone-200">회원가입 후 신용카드 정보를 입력하여 첫 달 구독을 결제함</td>
+                    <td class="p-2 border border-stone-200">"아, 카드 번호 치기 귀찮다. 일단 나중에 할까..." (이탈 위험 최대)</td>
+                    <td class="p-2 border border-stone-200">결제 수단 등록 과정이 길고, 중간에 알러지 체크 등 부가 질문이 너무 많음</td>
+                    <td class="p-2 border border-stone-200">간편결제(네이버/카카오페이) 최상단 배치. 세부 식단 설정은 '결제 완료 후'로 미루기</td>
+                </tr>
+                <tr>
+                    <td class="p-2 border border-stone-200 font-semibold">4. 수령/식사</td>
+                    <td class="p-2 border border-stone-200">오전 11시 30분, 지정된 픽업 장소(회사 로비)에서 도시락을 찾음</td>
+                    <td class="p-2 border border-stone-200">"포장 깔끔하네. 냄새도 안 새고. 점심시간 세이브했다!"</td>
+                    <td class="p-2 border border-stone-200">수령 완료 알림이 늦게 오거나, 다른 사람 것과 헷갈림</td>
+                    <td class="p-2 border border-stone-200">배송 완료 즉시 푸시 알림 + 이름이 크게 적힌 직관적인 패키징 라벨 디자인</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-4 p-3 bg-teal-50 border border-teal-200 rounded-lg text-sm text-stone-700">
+        <p><strong>💡 AI의 추가 인사이트:</strong> 30대 직장인은 '건강'에도 관심이 많지만 '귀찮음'이 더 큽니다. 구독 취소나 일시 정지(휴가 등) 기능을 눈에 띄게 배치하면 오히려 첫 결제 전환율이 높아질 수 있습니다. "언제든 위약금 없이 취소 가능"을 강조해보세요.</p>
+    </div>
+</div>
+        `;
+
+        btnGenerate.addEventListener('click', () => {
+            // Disable button
+            btnGenerate.disabled = true;
+            btnGenerate.classList.replace('bg-teal-500', 'bg-stone-500');
+            btnGenerate.classList.replace('hover:bg-teal-400', 'hover:bg-stone-500');
+            btnGenerate.innerHTML = '생성 중...';
+
+            // Show loading
+            loadingState.classList.remove('hidden');
+            aiResponse.classList.add('opacity-50');
+
+            // Simulate API call delay (2.5s)
+            setTimeout(() => {
+                loadingState.classList.add('hidden');
+                aiResponse.innerHTML = simulatedAIResult;
+                aiResponse.classList.remove('opacity-50', 'text-stone-600');
+                aiResponse.classList.add('text-stone-800');
+                
+                // Reset button
+                btnGenerate.disabled = false;
+                btnGenerate.classList.replace('bg-stone-500', 'bg-teal-500');
+                btnGenerate.classList.replace('hover:bg-stone-500', 'hover:bg-teal-400');
+                btnGenerate.innerHTML = '<span>프롬프트 수정 후 다시 생성하기</span><span class="text-lg">🔄</span>';
+            }, 2500);
+        });
+
+    </script>
+</body>
+</html>
